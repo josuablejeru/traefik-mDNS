@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"net"
+	"os"
 	"time"
 
 	"github.com/josuablejeru/traefik-mDNS/internal/mdns"
@@ -10,14 +11,13 @@ import (
 )
 
 func main() {
-	// The default Traefik API endpoint for HTTP routers
-	SERVICE_BASE_IP := "192.168.0.162"
-	SERVICE_BROADCASTING_IP := net.ParseIP(SERVICE_BASE_IP)
-	traefikBaseUrl := "http://mediaserver.local:8080"
+	treafikBaseIp, isEmpty := os.LookupEnv("TREAFIK_IP")
+	if isEmpty == false {
+		panic("TREAFIK_IP environment variable is required")
+	}
+	traefikBaseUrl := "http://" + treafikBaseIp + ":8080"
 
-	fmt.Println("Starting Traefik mDNS Broadcaster...")
-
-	manager := mdns.NewMdnsManager(SERVICE_BROADCASTING_IP)
+	manager := mdns.NewMdnsManager(net.ParseIP(treafikBaseIp))
 	traefikClient := traefik.NewTraefikClient(traefikBaseUrl)
 
 	ticker := time.NewTicker(30 * time.Second)
